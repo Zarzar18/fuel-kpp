@@ -1,0 +1,72 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Dashboard Fuel - KPP PELH</title>
+<style>
+:root{--bg:#140d2e;--p:#1d1442;--b:#2b2158;--t:#ece8ff;--m:#9b92c9;--a:#8b5cf6;--g:linear-gradient(120deg,#7c3aed,#c026d3)}
+*{box-sizing:border-box}body{margin:0;font-family:Segoe UI,Arial,sans-serif;background:var(--bg);color:var(--t);display:flex;min-height:100vh}
+aside{width:240px;background:#170f35;border-right:1px solid var(--b);padding:20px 14px;position:sticky;top:0;height:100vh;flex-shrink:0}
+.logo{display:flex;align-items:center;gap:10px;font-size:20px;font-weight:700;margin:0 6px 26px}.logo i{width:34px;height:34px;border-radius:10px;background:var(--g);display:grid;place-items:center;font-style:normal}
+aside small{display:block;color:var(--m);font-size:11px;letter-spacing:1px;margin:18px 8px 8px}
+aside a{display:block;padding:11px 14px;border-radius:10px;color:var(--t);text-decoration:none;font-size:14px;margin-bottom:4px;cursor:pointer}aside a.on{background:var(--g)}aside a:hover:not(.on){background:#241a52}
+main{flex:1;padding:18px 22px;min-width:0}
+.top{display:flex;align-items:center;gap:10px;background:var(--p);border:1px solid var(--b);border-radius:16px;padding:10px 14px;margin-bottom:18px;flex-wrap:wrap}
+.top b{flex:1;font-size:16px}select,button{background:#241a52;color:var(--t);border:1px solid var(--b);border-radius:10px;padding:8px 12px;font-size:13px;cursor:pointer}button.pr{background:var(--g);border:0}
+.hero{background:var(--g);border-radius:20px;padding:26px 28px;display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;box-shadow:0 10px 40px #7c3aed55}
+.hero h1{margin:8px 0 4px;font-size:26px}.hero p{margin:0;opacity:.85;font-size:14px}.tag{background:#ffffff30;border-radius:8px;padding:4px 10px;font-size:11px;font-weight:700;letter-spacing:1px}
+.chips{display:flex;gap:12px;flex-wrap:wrap}.chip{background:#ffffff20;border:1px solid #ffffff30;border-radius:14px;padding:14px 18px;min-width:130px}.chip b{font-size:24px;display:block}.chip span{font-size:12px;opacity:.85}
+.grid{display:grid;gap:16px;margin-top:16px}.g4{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}.g2{grid-template-columns:2fr 1fr}@media(max-width:900px){aside{display:none}.g2{grid-template-columns:1fr}}
+.card{background:var(--p);border:1px solid var(--b);border-radius:18px;padding:18px;min-width:0}.card h3{margin:0 0 2px;font-size:16px}.card .s{color:var(--m);font-size:12px;margin-bottom:10px}
+.st .ic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:18px;margin-bottom:14px}.st b{font-size:28px;display:block}.st span{color:var(--m);font-size:13px}
+.spk{display:flex;align-items:flex-end;gap:5px;height:44px;margin-top:12px}.spk i{flex:1;border-radius:8px;min-height:6px;opacity:.5}.spk i:last-child{opacity:1}
+table{width:100%;border-collapse:collapse;font-size:13px}th{color:var(--m);text-align:left;font-weight:600;padding:8px 6px;border-bottom:1px solid var(--b)}td{padding:9px 6px;border-bottom:1px solid #261c52}
+.bd{padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700}.ok{background:#10b98122;color:#34d399}.ov{background:#ef444422;color:#f87171}
+.bar{display:flex;align-items:center;gap:8px;margin:7px 0;font-size:12px}.bar em{width:70px;font-style:normal;color:var(--m)}.bar div{flex:1;background:#241a52;border-radius:8px;height:12px}.bar div i{display:block;height:100%;border-radius:8px;background:var(--g)}.bar u{width:40px;text-decoration:none;text-align:right}
+#st{color:var(--m);font-size:12px;margin-top:14px}
+</style></head><body>
+<aside><div class="logo"><i>⛽</i>FuelKPP</div><small>HALAMAN</small><a href="kupon-fuel.html">⛽ Input Kupon</a><small>OVERVIEW</small><a class="on" data-f="all">🏠 Dashboard</a><a data-f="over">⚠️ Over Tank</a><small>DATA</small><a onclick="document.getElementById('tbl').scrollIntoView()">📋 Rekap Terbaru</a><a onclick="conn()">🔗 Sambungan Sheets</a><div id="st"></div></aside>
+<main>
+<div class="top"><b id="ttl">Dashboard Fuel</b><select id="bln"></select><button onclick="load()">⟳ Muat Ulang</button><button class="pr" onclick="conn()">Sambungkan</button></div>
+<div class="hero"><div><span class="tag">DASHBOARD</span><h1>Rekap Fuel KPP PELH</h1><p id="sub"></p></div><div class="chips" id="chips"></div></div>
+<div class="grid g4" id="cards"></div>
+<div class="grid g2"><div class="card"><h3>Liter per Hari</h3><div class="s">Total jatah fuel tiap tanggal pada bulan terpilih</div><div id="line"></div></div>
+<div class="card"><h3>Pemakaian Tangki</h3><div class="s">Rata-rata jatah fuel terhadap kapasitas tangki</div><div id="gauge" style="text-align:center"></div></div></div>
+<div class="grid g2"><div class="card"><h3>Liter per Unit</h3><div class="s">Bulan terpilih</div><div id="units"></div></div>
+<div class="card" id="tbl"><h3>Transaksi Terbaru</h3><div class="s" id="fl">Semua status</div><div style="overflow-x:auto"><table id="tb"></table></div></div></div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let D=[],F='all';
+const nf=n=>Math.round(n).toLocaleString('id-ID'),bl=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+const ym=d=>d.slice(0,7),tgl=d=>d.slice(8)+' '+bl[+d.slice(5,7)-1]+' '+d.slice(0,4);
+function url(){try{return localStorage.getItem('sheetUrl')||''}catch(e){return ''}}
+function conn(){const v=prompt('Tempel alamat Web App (berakhiran /exec):',url());if(v!==null){try{localStorage.setItem('sheetUrl',v.trim())}catch(e){}load()}}
+function jsonp(p){return new Promise((ok,no)=>{const cb='cb'+Date.now(),s=document.createElement('script'),t=setTimeout(()=>{c();no(new Error('Waktu habis'))},25000);function c(){clearTimeout(t);delete window[cb];s.remove()}
+ window[cb]=d=>{c();ok(d)};s.onerror=()=>{c();no(new Error('Gagal terhubung'))};s.src=url()+'?'+new URLSearchParams(Object.assign({},p,{callback:cb}));document.body.appendChild(s)})}
+function load(){if(!url()){$('st').textContent='Memakai data contoh. Klik Sambungkan.';init();return}
+ $('st').textContent='Mengambil data...';
+ jsonp({action:'rows'}).then(r=>{if(!r.ok)throw new Error(r.error);D=r.rows;$('st').textContent='Tersambung. '+D.length+' transaksi.';init()}).catch(e=>{$('st').textContent='Gagal: '+e.message+'. Memakai data contoh.';init()})}
+function init(){const m=[...new Set(D.map(x=>ym(x[1])))].sort().reverse(),cur=$('bln').value;
+ $('bln').innerHTML=m.map(k=>`<option value="${k}">${bl[+k.slice(5)-1]} ${k.slice(0,4)}</option>`).join('');if(m.includes(cur))$('bln').value=cur;draw()}
+$('bln').onchange=draw;
+document.querySelectorAll('aside a[data-f]').forEach(a=>a.onclick=()=>{document.querySelectorAll('aside a[data-f]').forEach(x=>x.classList.remove('on'));a.classList.add('on');F=a.dataset.f;draw()});
+function sum(a,i){return a.reduce((s,x)=>s+(+x[i]||0),0)}
+function spk(a,col){const mx=Math.max(...a,1);return '<div class="spk">'+a.map(v=>`<i style="height:${Math.max(14,v/mx*100)}%;background:${col}"></i>`).join('')+'</div>'}
+function draw(){const k=$('bln').value,M=D.filter(x=>ym(x[1])===k&&x[5]>0);if(!M.length){$('cards').innerHTML='<div class="card">Belum ada data.</div>';return}
+ const days=[...new Set(M.map(x=>x[1]))].sort(),by=d=>M.filter(x=>x[1]===d),last=days[days.length-1],L=by(last),over=M.filter(x=>x[8]==='Over Tank');
+ const ld=days.map(d=>sum(by(d),6)),lk=days.map(d=>sum(by(d),5)),ln=days.map(d=>by(d).length),lo=days.map(d=>by(d).filter(x=>x[8]==='Over Tank').length);
+ $('ttl').textContent='Dashboard Fuel - '+$('bln').selectedOptions[0].text;$('sub').textContent='Data terakhir: '+tgl(last)+' | '+days.length+' hari tercatat bulan ini';
+ $('chips').innerHTML=`<div class="chip"><b>${nf(sum(L,6))} L</b><span>Fuel tgl terakhir</span></div><div class="chip"><b>${L.length}</b><span>Pengisian tgl terakhir</span></div><div class="chip"><b>${new Set(M.map(x=>x[0])).size}</b><span>Unit aktif</span></div>`;
+ const c=[['⛽','#8b5cf633','Total Liter',nf(sum(M,6))+' L',ld,'#a78bfa'],['🛣️','#10b98133','Total Jarak',nf(sum(M,5))+' km',lk,'#34d399'],['🧾','#f59e0b33','Jumlah Pengisian',M.length,ln,'#fbbf24'],['⚠️','#ef444433','Over Tank',over.length,lo,'#f87171']];
+ $('cards').innerHTML=c.map(x=>`<div class="card st"><div class="ic" style="background:${x[1]}">${x[0]}</div><b>${x[3]}</b><span>${x[2]}</span>${spk(x[4].slice(-7),x[5])}</div>`).join('');
+ line(days,ld);gauge(M);units(M);
+ const T=(F==='over'?M.filter(x=>x[8]==='Over Tank'):M).slice().reverse().slice(0,25);$('fl').textContent=F==='over'?'Hanya Over Tank':'Semua status';
+ $('tb').innerHTML='<tr><th>Tanggal</th><th>Unit</th><th>Driver</th><th>KM</th><th>Liter</th><th>Status</th></tr>'+T.map(x=>`<tr><td>${tgl(x[1])}</td><td><b>${x[0]}</b></td><td>${x[2]}</td><td>${nf(x[5])}</td><td>${nf(x[6])}</td><td><span class="bd ${x[8]==='Over Tank'?'ov':'ok'}">${x[8]||'-'}</span></td></tr>`).join('')}
+function line(d,v){const W=640,H=230,p=36,mx=Math.max(...v,1)*1.15,X=i=>p+i*(W-p-10)/Math.max(d.length-1,1),Y=y=>H-24-y/mx*(H-44);
+ const pts=v.map((y,i)=>X(i)+','+Y(y)).join(' '),area=`${X(0)},${H-24} ${pts} ${X(v.length-1)},${H-24}`;
+ let g='';for(let i=0;i<=4;i++){const y=mx/1.15*i/4*1.15;g+=`<line x1="${p}" x2="${W}" y1="${Y(y)}" y2="${Y(y)}" stroke="#2b2158"/><text x="2" y="${Y(y)+4}" fill="#9b92c9" font-size="11">${nf(y)}</text>`}
+ const lab=d.map((x,i)=>i%Math.ceil(d.length/8)===0?`<text x="${X(i)}" y="${H-6}" fill="#9b92c9" font-size="11" text-anchor="middle">${x.slice(8)}</text>`:'').join('');
+ $('line').innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="100%"><defs><linearGradient id="lg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a78bfa" stop-opacity=".5"/><stop offset="1" stop-color="#a78bfa" stop-opacity="0"/></linearGradient></defs>${g}<polygon points="${area}" fill="url(#lg)"/><polyline points="${pts}" fill="none" stroke="#a78bfa" stroke-width="3" stroke-linejoin="round"/>${v.map((y,i)=>`<circle cx="${X(i)}" cy="${Y(y)}" r="3.5" fill="#c4b5fd"><title>${d[i]}: ${nf(y)} L</title></circle>`).join('')}${lab}</svg>`}
+function gauge(M){const A=M.filter(x=>x[7]>0),pc=A.length?Math.round(A.reduce((s,x)=>s+x[6]/x[7],0)/A.length*100):0,r=78,C=2*Math.PI*r,sh=Math.min(pc,100)/100*.75*C;
+ $('gauge').innerHTML=`<svg viewBox="0 0 200 200" width="230"><defs><linearGradient id="gg"><stop offset="0" stop-color="#a78bfa"/><stop offset="1" stop-color="#f472b6"/></linearGradient></defs><g transform="rotate(135 100 100)"><circle cx="100" cy="100" r="${r}" fill="none" stroke="#2b2158" stroke-width="16" stroke-linecap="round" stroke-dasharray="${.75*C} ${C}"/><circle cx="100" cy="100" r="${r}" fill="none" stroke="url(#gg)" stroke-width="16" stroke-linecap="round" stroke-dasharray="${sh} ${C}"/></g><text x="100" y="108" fill="#fff" font-size="34" font-weight="700" text-anchor="middle">${pc}%</text><text x="100" y="130" fill="#9b92c9" font-size="11" text-anchor="middle">dari kapasitas tangki</text></svg>`}
+function units(M){const o={};M.forEach(x=>o[x[0]]=(o[x[0]]||0)+(+x[6]||0));const e=Object.entries(o).sort((a,b)=>b[1]-a[1]),mx=Math.max(...e.map(x=>x[1]),1);
+ $('units').innerHTML=e.map(x=>`<div class="bar"><em>${x[0]}</em><div><i style="width:${x[1]/mx*100}%"></i></div><u>${nf(x[1])}</u></div>`).join('')}
+load();
+</script></body></html>
